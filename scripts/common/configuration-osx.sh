@@ -11,8 +11,8 @@ defaults write com.apple.dock autohide -bool true
 killall Dock
 
 # fast key repeat rate, requires reboot to take effect
-defaults write ~/Library/Preferences/.GlobalPreferences KeyRepeat -int 1
-defaults write ~/Library/Preferences/.GlobalPreferences InitialKeyRepeat -int 15
+defaults write NSGlobalDomain KeyRepeat -int 1
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
 
 # set finder to display full path in title bar
 defaults write com.apple.finder '_FXShowPosixPathInTitle' -bool true
@@ -21,25 +21,26 @@ defaults write com.apple.finder '_FXShowPosixPathInTitle' -bool true
 defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
 #to revert use defaults -currentHost delete com.apple.ImageCapture disableHotPlug
 
-# modify appearance of dock: remove standard icons, add chrome and iTerm
-if ! dockutil ; then
-  # dockutil is not installed
-  brew install --cask hpedrorodrigues/tools/dockutil
-fi
+# modify appearance of dock: remove standard icons, add the default browser and terminal
+command -v dockutil >/dev/null || brew install dockutil
 dockutil --list | awk -F\t '{print "dockutil --remove \""$1"\" --no-restart"}' | sh
-dockutil --add /Applications/Google\ Chrome.app --no-restart
-dockutil --add /Applications/iTerm.app
+dockutil --add /Applications/Chromium.app --no-restart
+dockutil --add /Applications/Ghostty.app
 
 # Force Preference Refresh
 killall -u $USER cfprefsd
 
-echo
-echo "Configuring iTerm"
-cp files/com.googlecode.iterm2.plist ~/Library/Preferences
-
 echo "Configuring Rectangle"
-cp files/com.knollsoft.Rectangle.plist ~/Library/Preferences/com.knollsoft.Rectangle.plist
-open /Applications/Rectangle.app
+# The shipped prefs already pick the shortcuts and preset the one-time first-launch
+# prompts (welcome/shortcut choice, problem apps, macOS tiling), so Rectangle opens to
+# just its Accessibility request.
+cp "${MY_DIR}/files/com.knollsoft.Rectangle.plist" ~/Library/Preferences/com.knollsoft.Rectangle.plist
 
-echo "Configuring FlyCut"
-open /Applications/Flycut.app
+# Opening an app blocks until it finishes launching, which waits on any dialog
+# (Gatekeeper's first-open check, a permission request): with no one to answer it, setup
+# hangs. So opening Rectangle and Flycut is offered at the end instead.
+post_install "Open Rectangle to finish its setup (it asks for Accessibility access)?" "open -a Rectangle" "pgrep -x Rectangle"
+post_install "Open Flycut to finish its setup?" "open -a Flycut" "pgrep -x Flycut"
+
+# Checked at the end of the run (scripts/helpers/smoke.sh)
+smoke dockutil 'dockutil --version'
