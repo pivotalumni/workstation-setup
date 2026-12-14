@@ -134,7 +134,7 @@ A few things it handles for you:
 - **It doesn't send analytics.** Test runs always set `SKIP_ANALYTICS=1`, so no test events reach PostHog and Homebrew's analytics stay off.
 - **It skips the optional-step prompts** at the end (`SKIP_POST_INSTALL=1`), so a run doesn't stop to wait for you. To try the prompts, run `SKIP_POST_INSTALL=0 ./test/tart.sh run`. The steps are still saved to `~/workstation-post-install.sh` in the VM either way.
 - **It uses its own SSH key** (`~/.ssh/tart_workstation_setup`) rather than yours. `base` installs it in `ws-base`, so every clone accepts it.
-- **sudo:** `setup.sh` starts with `sudo true`. The Cirrus Labs images usually give `admin` passwordless sudo, and `base` tells you whether yours does. If `setup.sh` ever asks for a password, it's `admin`.
+- **sudo:** `setup.sh` starts by asking for the sudo password. The Cirrus Labs images usually give `admin` passwordless sudo, and `base` tells you whether yours does. If `setup.sh` ever asks for a password, it's `admin`. Test runs pass `SUDO_KEEPALIVE=1`, so a password typed once lasts the whole run; to try the keep-alive question, run `SUDO_KEEPALIVE= ./test/tart.sh run` on an image whose sudo needs a password.
 
 ## Testing everything (`run-all`)
 
@@ -155,7 +155,7 @@ Or just some opt-ins:
 
 You get one line per opt-in as it goes, a summary at the end, and a log per opt-in in `test/logs/run-all-<timestamp>/`. Next to each log, `<name>.log.check` lists exactly what failed.
 
-**A full run takes about an hour and a half,** mostly downloads. The first recorded run took 93 minutes on an Apple Silicon MacBook: 7 for the defaults, then about 2 per opt-in. The slowest was `java`, at 9 minutes (Temurin plus IntelliJ IDEA), and the JetBrains IDEs are several GB each. Times depend on your Mac and your connection. `run-all` prints an estimate when it starts, worked out from earlier runs, and shows each opt-in's time as it goes. It's meant to run in the background, for example before a release. Use `run` or `run-all <name>` while you're working on something. To see an estimate without running anything:
+**A full run takes about an hour and a half,** mostly downloads. The first recorded run took 93 minutes on an Apple Silicon MacBook: 7 for the defaults, then about 2 per opt-in. The slowest was `java`, at 9 minutes (Temurin plus IntelliJ IDEA, which has since moved to the `intellij` opt-in), and the JetBrains IDEs are several GB each. Times depend on your Mac and your connection. `run-all` prints an estimate when it starts, worked out from earlier runs, and shows each opt-in's time as it goes. It's meant to run in the background, for example before a release. Use `run` or `run-all <name>` while you're working on something. To see an estimate without running anything:
 
 ```bash
 ./test/coverage.sh estimate java spring-boot
